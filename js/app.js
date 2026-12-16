@@ -10,6 +10,7 @@ const CHAVE_FAVORITOS = "dlimp_favoritos";
 const API_URL = "http://127.0.0.1:3000/produtos";
 const CATALOGO_ONLINE_URL = "data/produtos-online.json";
 const AJUSTES_URL = "data/ajustes-produtos.json";
+const ERP_CATALOGO_URL = "https://sistema.lojadlimp.com.br/api/public/catalog";
 let categoriaAtual = "todos";
 let favoritos = carregarFavoritos();
 
@@ -543,6 +544,52 @@ document.addEventListener("DOMContentLoaded", async () => {
         console.warn(
             "Não foi possível carregar ajustes do catálogo:",
             erroAjustes
+        );
+
+    }
+
+
+    // =========================================================
+    // PREÇOS ATUAIS DO PDV (ERP D'LIMP)
+    // =========================================================
+
+    try {
+
+        const respostaErp = await fetch(
+            ERP_CATALOGO_URL + "?v=" + Date.now(),
+            { cache: "no-store" }
+        );
+
+        if (respostaErp.ok) {
+
+            const dadosErp = await respostaErp.json();
+            const listaErp = Array.isArray(dadosErp)
+                ? dadosErp
+                : (Array.isArray(dadosErp.results) ? dadosErp.results : []);
+            const precosErp = new Map(
+                listaErp.map(item => [String(item.id), Number(item.price)])
+            );
+
+            produtos.forEach(produto => {
+
+                const precoErp = precosErp.get(String(produto.id));
+
+                if (Number.isFinite(precoErp) && precoErp > 0) {
+
+                    produto.preco = precoErp;
+                    produto.preco_venda = precoErp;
+
+                }
+
+            });
+
+        }
+
+    } catch (erroErp) {
+
+        console.warn(
+            "Não foi possível carregar os preços atuais do PDV:",
+            erroErp
         );
 
     }
