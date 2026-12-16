@@ -569,6 +569,21 @@ document.addEventListener("DOMContentLoaded", async () => {
             const precosErp = new Map(
                 listaErp.map(item => [String(item.id), Number(item.price)])
             );
+            const idsErp = new Set(
+                listaErp.map(item => String(item.id))
+            );
+
+            if (Array.isArray(produtos) && idsErp.size > 0) {
+
+                for (let i = produtos.length - 1; i >= 0; i--) {
+
+                    if (!idsErp.has(String(produtos[i].id))) {
+                        produtos.splice(i, 1);
+                    }
+
+                }
+
+            }
 
             produtos.forEach(produto => {
 
